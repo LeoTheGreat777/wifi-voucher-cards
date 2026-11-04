@@ -4,13 +4,10 @@ Turn guest Wi-Fi vouchers into good-looking cards, ready to hand out.
 
 **Open it: https://voucher.kampaxis.com**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img alt="WiFi Voucher Cards: add vouchers on the left, card design in the middle, print options and a live preview on the right" src="docs/screenshot-light.png">
-</picture>
+![WiFi Voucher Cards: add vouchers on the left, card design in the middle, print options and a live preview on the right](docs/screenshot-light.png)
 
 - **Add vouchers** from the PDF or CSV your Wi-Fi system gives you (FortiGate, UniFi, pfSense, OPNsense, MikroTik, Cisco, Omada and others), from any text file, by typing or pasting them, or by generating random codes.
-- **Print on a Zebra label printer** (ZD421, 203 dpi, 90 × 50 or 103 × 78 mm labels): send straight to the printer with Zebra Browser Print, use a ready-made ZPL file, or print through the normal printer driver.
+- **Print on a Zebra label printer** (ZD421, 203 dpi, 103 × 78 or 90 × 50 mm labels): send straight to the printer with Zebra Browser Print, use a ready-made ZPL file, or print through the normal printer driver.
 - **Print on A4** for big batches: 10 cards per page with cut lines, or save as PDF.
 - **Everything stays in your browser.** PDFs are read on your computer and nothing is uploaded anywhere.
 
@@ -32,12 +29,12 @@ The page has three columns, one for each step.
    - Add your company's logo and the whole app takes on its colours: the header, buttons and highlights, in light and dark mode, and the card's text and accent colours too. The colours are picked from the logo itself (white, black and see-through parts are ignored). Logos are saved in your browser so you can switch between them, and you can delete them. With *No logo* the app uses its own navy and teal, and the card shows a Wi-Fi sign next to the title.
    - You can add a QR code that joins the Wi-Fi network.
 3. **Print.** Pick the output:
-   - **Zebra label**: *Download ZPL* and send it to the printer (see below), *Copy ZPL*, or *Print with driver*.
+   - **Zebra label**: *Send to printer*, *Download ZPL* and send the file yourself, *Copy ZPL*, or *Print with driver* (see below).
    - **A4 sheet**: *Print A4 / save as PDF*. Print at 100% (Actual size) with background graphics on.
 
-The preview shows exactly what will print, one A4 page or a couple of labels at a time. Turn the pages with the arrows, by typing a page number, with the mouse wheel, or with the arrow keys.
+The preview shows exactly what will print, one A4 page or one or two labels at a time. Turn the pages with the arrows, by typing a page number, with the mouse wheel, or with the arrow keys.
 
-Your card design and logos are remembered in this browser. The voucher list is cleared when you close the tab.
+Your card design, printer settings and logos are remembered in this browser. The voucher list is cleared when you close the tab.
 
 ## Sending the ZPL file to a ZD421
 
@@ -48,7 +45,9 @@ The ZPL file holds one label per voucher, each drawn as a 1-bit image at the pri
 - **Shared printer on Windows**: `copy /b vouchers.zpl \\localhost\ZD421` (use the printer's share name).
 - **Network printer**: `nc <printer-ip> 9100 < vouchers.zpl`.
 
-Under *Printer settings* you can choose the label size (90 × 50 or 103 × 78 mm), print more than one copy of each card, set darkness or speed, and shift the print if it isn't centred on the label.
+Under *Printer settings* you can choose the label size, print more than one copy of each card, set darkness or speed, and shift the print if it isn't centred on the label. The defaults are 103 × 78 mm labels, darkness 15 and shifted down 4.5 mm; whatever you change is kept for next time.
+
+On 90 × 50 mm labels the small text is printed a little bolder, because the printer drops lines that are only one dot thin at that size.
 
 If you print with the driver instead, set the paper size to the label size, scale 100%, and no margins.
 
