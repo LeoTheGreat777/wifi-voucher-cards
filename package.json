@@ -5,7 +5,7 @@
   "description": "Turn Wi-Fi vouchers into printable cards for Zebra label printers or A4 sheets. Static site, no build step.",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.mjs\"",
     "start": "python3 -m http.server 8000"
   },
   "license": "MIT"
