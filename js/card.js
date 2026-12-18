@@ -107,16 +107,18 @@ export function layoutCard(v, s, o = {}) {
     const k = Math.min(G.logo.w / o.logo.w, G.logo.h / o.logo.h);
     L.logo = { x: PAD, y: G.logo.y, w: o.logo.w * k, h: o.logo.h * k };
   }
-  const hasSub = !!(s.subtitle || '').trim();
+  // A voucher with its own validity brings its own line (v.subtitle); the rest use the menu's.
+  const sub = v.subtitle ?? s.subtitle ?? '';
+  const hasSub = !!sub.trim();
   if (L.logo) {
     // Logo on the left, title and validity right-aligned.
     const headW = W - PAD - (L.logo.x + L.logo.w + G.headGap);
     const titleFont = { weight: 800, size: G.logoTitle.size };
     titleFont.size = fitSize(measure, s.title, titleFont, headW, G.titleMin);
     const subFont = { weight: 500, size: G.logoSub.size };
-    subFont.size = fitSize(measure, s.subtitle, subFont, headW, G.subMin);
+    subFont.size = fitSize(measure, sub, subFont, headW, G.subMin);
     L.title = { x: W - PAD, y: hasSub ? G.logoTitle.y : G.logoTitle.yAlone, font: titleFont, text: s.title || '', anchor: 'end' };
-    L.subtitle = { x: W - PAD, y: G.logoSub.y, font: subFont, text: s.subtitle || '', anchor: 'end' };
+    L.subtitle = { x: W - PAD, y: G.logoSub.y, font: subFont, text: sub, anchor: 'end' };
   } else {
     // No logo: a Wi-Fi sign, with the title and validity next to it on the left.
     L.icon = { x: PAD, y: G.icon.y, size: G.icon.size };
@@ -125,9 +127,9 @@ export function layoutCard(v, s, o = {}) {
     const titleFont = { weight: 800, size: G.iconTitle.size };
     titleFont.size = fitSize(measure, s.title, titleFont, headW, G.titleMin);
     const subFont = { weight: 500, size: G.iconSub.size };
-    subFont.size = fitSize(measure, s.subtitle, subFont, headW, G.subMin);
+    subFont.size = fitSize(measure, sub, subFont, headW, G.subMin);
     L.title = { x, y: hasSub ? G.iconTitle.y : G.iconTitle.yAlone, font: titleFont, text: s.title || '', anchor: 'start' };
-    L.subtitle = { x, y: G.iconSub.y, font: subFont, text: s.subtitle || '', anchor: 'start' };
+    L.subtitle = { x, y: G.iconSub.y, font: subFont, text: sub, anchor: 'start' };
   }
 
   // Credentials box.

@@ -25,7 +25,8 @@ The page has three columns, one for each step.
    - *Generate*: make a batch of random codes, with options like a password generator (length, easy to say / easy to read / all characters, uppercase, lowercase, numbers and symbols, numbered or random usernames). The codes come from the browser's secure random numbers. Guests can only sign in once the same usernames and passwords are added to your Wi-Fi system (for example as guest users on your firewall or hotspot controller).
 
    The vouchers list below always stays in view. Untick vouchers to leave them out of a print run, or remove them with ×. *Clear all* asks for confirmation inside the page.
-2. **Card design.** Set the card language, title (default *Guest_WiFi*), how long the vouchers last (a number with minutes / hours / days, 8 hours by default, or hide the line), the note at the bottom, labels, colours and logo. An imported file fills in the duration for you when it says how long the vouchers last.
+   Each voucher can have its own validity: type `3d`, `12h`, `45min` (or `3 ημ.`, `12 ώρ.`, `5 zile`) or a date in the box at the end of its row. Left empty, it uses the *Valid for* menu (shown in grey). When a PDF gives expiry dates (like FortiGate's `Expiration 2027-03-09 13:44:16`), each voucher keeps its date and the card says how long is left when you print it: whole days from 2 days up, otherwise hours or minutes. Expired vouchers show *Expired* in red and print without the line. A pasted line can end with its validity too: `alice s3cret 3 days`.
+2. **Card design.** Set the card language, title (default *Guest_WiFi*), how long the vouchers last (a number with minutes / hours / days, 8 hours by default, or hide the line), the note at the bottom, labels, colours and logo. An imported file fills in the duration for you when every voucher in it lasts the same time; otherwise each voucher keeps its own.
    - Add your company's logo and the whole app takes on its colours: the header, buttons and highlights, in light and dark mode, and the card's text and accent colours too. The colours are picked from the logo itself (white, black and see-through parts are ignored). Logos are saved in your browser so you can switch between them, and you can delete them. With *No logo* the app uses its own navy and teal, and the card shows a Wi-Fi sign next to the title.
    - You can add a QR code that joins the Wi-Fi network.
 3. **Print.** Pick the output:
@@ -57,7 +58,7 @@ The importer looks for usernames and passwords (or single voucher codes) in what
 
 | Source | Example |
 | --- | --- |
-| Labeled PDF or text (FortiGate, MikroTik and similar) | `User ID user0161` / `Password bexchzgf` / `Expiration 12 hour(s) and 0 minute(s)` · `Login: mt0001 Password: k7Pq2x` |
+| Labeled PDF or text (FortiGate, MikroTik and similar) | `User ID user0161` / `Password bexchzgf` / `Expiration 12 hour(s) and 0 minute(s)` or `Expiration 2027-03-09 13:44:16` · `Login: mt0001 Password: k7Pq2x` |
 | CSV with a header row (OPNsense, Cisco, Omada and similar) | `username,password,…` · `User Name,Password,Lifetime` · `Code;Type;Duration` (other columns are ignored) |
 | UniFi voucher codes | `12345-67890`, with `Valid for 8 hours` picked up as the duration |
 | pfSense voucher roll | `# comment` lines and one `"code"` per line |
@@ -88,6 +89,7 @@ npm test                      # parser, generator, translation and ZPL tests (No
 | File | What it does |
 | --- | --- |
 | `js/parse.js` | Finds vouchers in text |
+| `js/validity.js` | Each voucher's own validity: expiry dates, typed durations, time left |
 | `js/generate.js` | Random voucher codes |
 | `js/qr.js` | The Wi-Fi QR code |
 | `js/palette.js` | Picks a logo's colours and builds the light and dark theme from them |

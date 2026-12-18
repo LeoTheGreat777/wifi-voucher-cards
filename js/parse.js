@@ -3,7 +3,7 @@
 
 const USER_LABEL = String.raw`(?:user\s*-?\s*id|user\s*name|username|user|login|όνομα\s+χρήστη|αναγνωριστικό\s+χρήστη|χρήστης|id\s+utilizator|nume\s+(?:de\s+)?utilizator|utilizator)`;
 const PASS_LABEL = String.raw`(?:pass\s*word|password|passcode|pass|pwd|pin|κωδικός(?:\s+πρόσβασης)?|parol[aă])`;
-const EXPIRY_LABEL = String.raw`(?:expiration|expires|expiry|validity|valid\s+for|duration|λήξη|διάρκεια|ισχύς|expirare|valabilitate|durat[aă])`;
+const EXPIRY_LABEL = String.raw`(?:expiration(?:\s+date)?|expires(?:\s+on)?|expiry(?:\s+date)?|valid\s+until|validity|valid\s+for|duration|ημερομηνία\s+λήξης|λήξη|λήγει|διάρκεια|ισχύει\s+έως|ισχύς|expirare|expiră|valabil\s+până\s+la|valabilitate|durat[aă])`;
 const SEP = String.raw`(?![\p{L}\p{N}])\s*[:=]?\s*`;
 const B = String.raw`(?<![\p{L}\p{N}])`; // start of a word
 const TOKEN = String.raw`([^\s,;]+)`;
@@ -91,7 +91,8 @@ export function parseTable(text) {
 }
 
 /**
- * One voucher per line: "user pass", "user,pass", "user;pass" or "user<TAB>pass".
+ * One voucher per line: "user pass", "user,pass", "user;pass" or "user<TAB>pass",
+ * optionally followed by its validity ("user pass 3 days", "user,pass,2027-01-31").
  * A line with a single token becomes a code-only voucher.
  */
 export function parseLines(text) {
@@ -105,7 +106,10 @@ export function parseLines(text) {
       .filter(Boolean);
     if (!parts.length) continue;
     if (parts.every((p) => LABEL_WORD.test(p))) continue; // header row or a label on its own
-    out.push({ user: parts[0], pass: parts[1] ?? '' });
+    const v = { user: parts[0], pass: parts[1] ?? '' };
+    // Anything after the password is read as its validity ("3 days", "12h", a date).
+    if (parts.length > 2) v.expiry = parts.slice(2).join(' ');
+    out.push(v);
   }
   return out;
 }
@@ -184,12 +188,17 @@ export function parseBest(texts) {
   return best || { vouchers: [], format: 'none', validity: null };
 }
 
-/** If every voucher has the same expiry, returns it as {d, h, m}; otherwise null. */
+/**
+ * If every voucher that shows an expiry shows the same duration, returns it as {d, h, m};
+ * otherwise null (different durations, or dates, stay with each voucher).
+ */
 export function commonValidity(vouchers) {
   const map = new Map();
   for (const v of vouchers) {
+    if (!(v.expiry || '').trim()) continue;
     const dur = parseDuration(v.expiry);
-    if (dur) map.set(JSON.stringify(dur), dur);
+    if (!dur) return null;
+    map.set(JSON.stringify(dur), dur);
   }
   return map.size === 1 ? [...map.values()][0] : null;
 }
