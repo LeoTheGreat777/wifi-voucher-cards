@@ -1,11 +1,8 @@
-// The card design, as an SVG in millimetres (90 x 50, or 103 x 78 for big Zebra labels).
+// The card design, as an SVG in millimetres (90 x 50 or 103 x 78 Zebra labels, 85 x 54 A4 cards).
 // One layout feeds every output: the on-screen preview, the A4 sheet,
 // the driver print and the ZPL graphic.
 
-export const CARD_W = 90;
-export const CARD_H = 50;
-
-/** Where everything goes on each label size, in mm. A4 sheets always use 90 x 50. */
+/** Where everything goes on each card size, in mm. A4 sheets always use 85 x 54. */
 export const SIZES = {
   '90x50': {
     w: 90, h: 50, pad: 4.5, bar: 1.4, barColour: 1.6,
@@ -32,6 +29,19 @@ export const SIZES = {
     label: { size: 2.7, spacing: 0.28 }, labelX: 4.5, labelGap: 4, valueEnd: 3.8,
     value: { two: 8, one: 9.5, min: 2.6 }, rows: [11, 26], rule: 1.6,
     footer: { size: 2.8, min: 1.8, y: 71.8 },
+  },
+  // The pre-cut A4 card sheet (10 business cards of 85 x 54 mm). Printed in colour, never on a Zebra.
+  '85x54': {
+    w: 85, h: 54, pad: 4.5, bar: 1.4, barColour: 1.6, bold: false,
+    logo: { y: 4.3, w: 34, h: 11.5 }, headGap: 3,
+    logoTitle: { size: 4.6, y: 9.9, yAlone: 11.6 }, logoSub: { size: 2.5, y: 14.1 },
+    icon: { y: 4.4, size: 10.5 },
+    iconTitle: { size: 5.2, y: 9.8, yAlone: 11.5 }, iconSub: { size: 2.6, y: 14 },
+    titleMin: 2.4, subMin: 1.6,
+    box: { y: 19.2, h: 23, r: 2.2 }, qr: 23, qrGap: 2.5,
+    label: { size: 2.05, spacing: 0.22 }, labelX: 3.4, labelGap: 3, valueEnd: 2.8,
+    value: { two: 5.3, one: 6.4, min: 2 }, rows: [7, 16], rule: 1.2,
+    footer: { size: 2.15, min: 1.4, y: 49.3 },
   },
 };
 
@@ -253,12 +263,19 @@ export function cardSvg(v, s, o = {}) {
   return parts.join('');
 }
 
-// ---------- A4 sheet: 2 x 5 cards, cut lines like a business-card sheet ----------
+// ---------- A4 sheet: the pre-cut card paper, 2 x 5 cards of 85 x 54 mm ----------
+// Measured from the paper's template: 15 mm side margins, a 10 mm gap between the two
+// columns, 13.5 mm top and bottom margins, and the rows touch (15+85+10+85+15 = 210,
+// 13.5+5*54+13.5 = 297). Each card is printed exactly on its pre-cut place.
 
-export const A4 = { w: 210, h: 297, cols: 2, rows: 5 };
+export const A4 = { w: 210, h: 297, cols: 2, rows: 5, card: '85x54', cardW: 85, cardH: 54, x0: 15, y0: 13.5, gapX: 10, gapY: 0 };
 A4.perPage = A4.cols * A4.rows;
-A4.x0 = (A4.w - A4.cols * CARD_W) / 2; // 15 mm
-A4.y0 = (A4.h - A4.rows * CARD_H) / 2; // 23.5 mm
+
+/** Top-left corner of card `i` (0-9) on the page, in mm. */
+export const a4Slot = (i) => ({
+  x: A4.x0 + (i % A4.cols) * (A4.cardW + A4.gapX),
+  y: A4.y0 + Math.floor(i / A4.cols) * (A4.cardH + A4.gapY),
+});
 
 /**
  * One A4 page as SVG (viewBox in mm) holding up to 10 cards.
@@ -272,25 +289,17 @@ export function sheetSvg(cards, s, o = {}) {
     `<rect width="${A4.w}" height="${A4.h}" fill="#fff"/>`,
   ];
   cards.slice(0, A4.perPage).forEach((v, i) => {
-    const x = A4.x0 + (i % A4.cols) * CARD_W;
-    const y = A4.y0 + Math.floor(i / A4.cols) * CARD_H;
-    const inner = cardSvg(v, s, { ...o, mode: 'color', width: String(CARD_W), height: String(CARD_H) });
+    const { x, y } = a4Slot(i);
+    const inner = cardSvg(v, s, { ...o, mode: 'color', size: A4.card, width: String(A4.cardW), height: String(A4.cardH) });
     parts.push(`<g transform="translate(${r(x)} ${r(y)})">${inner}</g>`);
   });
-  // Cut lines run edge to edge so they can be lined up on a guillotine.
-  const dash = 'stroke="#8d98a6" stroke-width="0.2" stroke-dasharray="1.2 1.2"';
-  for (let c = 0; c <= A4.cols; c++) {
-    const x = r(A4.x0 + c * CARD_W);
-    parts.push(`<line x1="${x}" x2="${x}" y1="0" y2="${A4.h}" ${dash}/>`);
-  }
-  for (let rr = 0; rr <= A4.rows; rr++) {
-    const y = r(A4.y0 + rr * CARD_H);
-    parts.push(`<line x1="0" x2="${A4.w}" y1="${y}" y2="${y}" ${dash}/>`);
-  }
+  // The paper is already cut, so no cut lines: they would show if the printer is a little off.
+  // The note sits in the bottom margin, outside the cards.
+  const noteY = A4.h - A4.y0 / 2 + 0.8;
   parts.push(
-    `<text x="${A4.x0 + 3}" y="${A4.h - 8}" font-size="2.4" fill="#8d98a6">${esc(o.cutNote ?? '✂  Cut along the dashed lines  •  Print at 100% / Actual size')}</text>`
+    `<text x="${A4.x0}" y="${noteY}" font-size="2.4" fill="#8d98a6">${esc(o.cutNote ?? 'Print at 100% / Actual size')}</text>`
   );
-  if (o.pageLabel) parts.push(`<text x="${A4.w - A4.x0 - 3}" y="${A4.h - 8}" font-size="2.4" fill="#8d98a6" text-anchor="end">${esc(o.pageLabel)}</text>`);
+  if (o.pageLabel) parts.push(`<text x="${A4.w - A4.x0}" y="${noteY}" font-size="2.4" fill="#8d98a6" text-anchor="end">${esc(o.pageLabel)}</text>`);
   parts.push('</svg>');
   return parts.join('');
 }
