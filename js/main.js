@@ -574,7 +574,7 @@ function bindForm() {
   });
   $('#reset-design').addEventListener('click', () => {
     const keep = Object.fromEntries(
-      ['uiLang', 'theme', 'lang', 'validity', 'gen', 'labelSize', 'darkness', 'speed', 'offsetX', 'offsetY', 'copies', 'output', 'a4Paper'].map((k) => [k, settings[k]])
+      ['uiLang', 'theme', 'lang', 'validity', 'gen', 'labelSize', 'darkness', 'speed', 'offsetX', 'offsetY', 'copies', 'output', 'a4Paper', 'a4OffsetX', 'a4OffsetY'].map((k) => [k, settings[k]])
     );
     settings = { ...defaults(settings.lang), ...keep, ...cardTextFor(settings.lang, settings.validity) };
     saveSettings(settings);

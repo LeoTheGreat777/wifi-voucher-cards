@@ -307,6 +307,10 @@ export function sheetSvg(cards, s, o = {}) {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${A4.w} ${A4.h}" width="${o.width ?? '210mm'}" height="${o.height ?? '297mm'}" font-family="${esc(FONT_SANS)}">`,
     `<rect width="${A4.w}" height="${A4.h}" fill="#fff"/>`,
   ];
+  // The printer correction moves the cards and cut lines together; the note stays put.
+  const dx = Number(s.a4OffsetX) || 0;
+  const dy = Number(s.a4OffsetY) || 0;
+  if (dx || dy) parts.push(`<g transform="translate(${r(dx)} ${r(dy)})">`);
   cards.slice(0, A4.perPage).forEach((v, i) => {
     const { x, y } = a4Slot(i, P);
     const inner = cardSvg(v, s, { ...o, mode: 'color', size: P.card, width: String(P.cardW), height: String(P.cardH) });
@@ -325,6 +329,7 @@ export function sheetSvg(cards, s, o = {}) {
       parts.push(`<line x1="0" x2="${A4.w}" y1="${y}" y2="${y}" ${dash}/>`);
     }
   }
+  if (dx || dy) parts.push('</g>');
   parts.push(
     `<text x="${P.x0 + 3}" y="${A4.h - 8}" font-size="2.4" fill="#8d98a6">${esc(o.cutNote ?? '✂  Cut along the dashed lines  •  Print at 100% / Actual size')}</text>`
   );
