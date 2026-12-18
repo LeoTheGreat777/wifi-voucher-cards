@@ -424,6 +424,9 @@ function bindGenerator() {
   });
 }
 
+/** The note under an A4 sheet, for the chosen paper. */
+const sheetNote = () => t(settings.a4Paper === 'cards85' ? 'cardsNote' : 'cutNote');
+
 // ---------- design form ----------
 
 function fillForm() {
@@ -511,7 +514,7 @@ function bindForm() {
   });
   $('#reset-design').addEventListener('click', () => {
     const keep = Object.fromEntries(
-      ['uiLang', 'theme', 'lang', 'validity', 'gen', 'labelSize', 'darkness', 'speed', 'offsetX', 'offsetY', 'copies', 'output'].map((k) => [k, settings[k]])
+      ['uiLang', 'theme', 'lang', 'validity', 'gen', 'labelSize', 'darkness', 'speed', 'offsetX', 'offsetY', 'copies', 'output', 'a4Paper'].map((k) => [k, settings[k]])
     );
     settings = { ...defaults(settings.lang), ...keep, ...cardTextFor(settings.lang, settings.validity) };
     saveSettings(settings);
@@ -762,7 +765,7 @@ async function renderPreview() {
       width: '100%',
       height: '100%',
       pageLabel: previewViews > 1 ? t('pageOf', { p: previewView + 1, n: previewViews }) : '',
-      cutNote: t('cutNote'),
+      cutNote: sheetNote(),
     });
     box.appendChild(div);
     note.innerHTML = sample
@@ -849,7 +852,7 @@ async function viewerShow(i) {
       width: '100%',
       height: '100%',
       pageLabel: viewer.n > 1 ? t('pageOf', { p: viewer.i + 1, n: viewer.n }) : '',
-      cutNote: t('cutNote'),
+      cutNote: sheetNote(),
     });
   } else {
     const bmp = rasterCard(d.cards[viewer.i], settings, { dpmm: DOTS_PER_MM, logo: d.logo?.img || null, logoStyle: settings.logoStyle, qr: d.qr, logoCache: logoBitsCache });
@@ -1116,7 +1119,7 @@ async function printCards(kind) {
     for (let p = 0; p < pages; p++) {
       const chunk = list.slice(p * A4.perPage, (p + 1) * A4.perPage);
       html.push(
-        `<div class="a4-page">${sheetSvg(chunk, settings, { measure, logo, qr, cutNote: t('cutNote'), pageLabel: pages > 1 ? t('pageOf', { p: p + 1, n: pages }) : '' })}</div>`
+        `<div class="a4-page">${sheetSvg(chunk, settings, { measure, logo, qr, cutNote: sheetNote(), pageLabel: pages > 1 ? t('pageOf', { p: p + 1, n: pages }) : '' })}</div>`
       );
     }
   }
