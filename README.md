@@ -31,7 +31,7 @@ The page has three columns, one for each step.
    - You can add a QR code that joins the Wi-Fi network.
 3. **Print.** Pick the output:
    - **Zebra label**: *Send to printer*, *Download ZPL* and send the file yourself, *Copy ZPL*, or *Print with driver* (see below).
-   - **A4 sheet**: *Print A4 / save as PDF*. Print at 100% (Actual size) with background graphics on. If the printer puts the cards a little off, correct it with *Shift right* / *Shift down* (mm, negative moves left / up). They start at −2.2 / −0.3 mm, measured on the office printer with the pre-cut card sheet.
+   - **A4 sheet**: *Print A4 / save as PDF*. Print at 100% (Actual size) with background graphics on. If the printer puts the cards a little off, correct it with *Shift right* / *Shift down* (mm, negative moves left / up). They start at −2.2 / −0.3 mm, measured on the office printer with the pre-cut card sheet. On that sheet the coloured top bar also runs 2 mm past each side of the card (and above the top row), so a small offset never leaves a white gap at the perforation.
 
 The preview shows exactly what will print, one A4 page or one or two labels at a time. Turn the pages with the arrows, by typing a page number, with the mouse wheel, or with the arrow keys.
 
