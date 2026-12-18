@@ -26,6 +26,7 @@ const BASE = Object.freeze({
   offsetY: 4.5, // mm
   copies: 1,
   output: 'zebra', // 'zebra' | 'a4'
+  a4Paper: 'plain', // A4 paper: 'plain' (90 x 50 with cut lines) | 'cards85' (pre-cut 85 x 54 card sheet)
   addTab: 'file', // how vouchers are added: 'file' | 'type' | 'gen'
   gen: GEN_DEFAULTS, // random code generator options
 });
@@ -72,6 +73,7 @@ export function loadSettings(detectedLang) {
   // Only 203 dpi printers are used, so the resolution setting is gone.
   delete s.dpi;
   if (!['90x50', '103x78'].includes(s.labelSize)) s.labelSize = BASE.labelSize;
+  if (!['plain', 'cards85'].includes(s.a4Paper)) s.a4Paper = BASE.a4Paper;
   s.gen = { ...GEN_DEFAULTS, ...(saved.gen || {}) };
   // Earlier versions used capitalised labels; move untouched ones to the new defaults.
   const OLD_LABELS = { USERNAME: 1, PASSWORD: 1, 'ΟΝΟΜΑ ΧΡΗΣΤΗ': 1, ΚΩΔΙΚΟΣ: 1, UTILIZATOR: 1, PAROLĂ: 1, 'ID χρήστη': 1, Κωδικός: 1, 'ID utilizator': 1, Parolă: 1 };

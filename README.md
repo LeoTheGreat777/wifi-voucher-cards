@@ -8,7 +8,7 @@ Turn guest Wi-Fi vouchers into good-looking cards, ready to hand out.
 
 - **Add vouchers** from the PDF or CSV your Wi-Fi system gives you (FortiGate, UniFi, pfSense, OPNsense, MikroTik, Cisco, Omada and others), from any text file, by typing or pasting them, or by generating random codes.
 - **Print on a Zebra label printer** (ZD421, 203 dpi, 103 × 78 or 90 × 50 mm labels): send straight to the printer with Zebra Browser Print, use a ready-made ZPL file, or print through the normal printer driver.
-- **Print on A4** for big batches: 10 cards of 85 × 54 mm per page, placed exactly on pre-cut A4 card sheets (2 × 5 cards, 15 mm side margins, 10 mm gap between the columns, 13.5 mm top and bottom), or save as PDF.
+- **Print on A4** for big batches: 10 cards per page with cut lines on plain A4, or exactly on pre-cut A4 card sheets of 10 cards 85 × 54 mm (choose under *Paper*), or save as PDF.
 - **Everything stays in your browser.** PDFs are read on your computer and nothing is uploaded anywhere.
 
 The app is available in **English, Greek and Romanian**. It picks the browser's language, and you can switch with EN / ΕΛ / RO at the top. The card language is set separately under *Card design*.
