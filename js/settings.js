@@ -28,9 +28,9 @@ const BASE = Object.freeze({
   output: 'zebra', // 'zebra' | 'a4'
   a4Paper: 'plain', // A4 paper: 'plain' (90 x 50 with cut lines) | 'cards85' (pre-cut 85 x 54 card sheet)
   // Moves everything on an A4 sheet, in mm, to make up for the printer. The defaults correct the
-  // office printer, which put the pre-cut cards 2.7 mm too far right and 0.6 mm too low (2026-12-18).
-  a4OffsetX: -2.7,
-  a4OffsetY: -0.6,
+  // office printer on the pre-cut card sheet, measured from two test prints (2026-12-18).
+  a4OffsetX: -2.2,
+  a4OffsetY: -0.3,
   addTab: 'file', // how vouchers are added: 'file' | 'type' | 'gen'
   gen: GEN_DEFAULTS, // random code generator options
 });
@@ -99,6 +99,14 @@ export function loadSettings(detectedLang) {
     if (s.darkness === '' || s.darkness == null) s.darkness = BASE.darkness;
     if (!s.offsetY) s.offsetY = BASE.offsetY;
     s.zebra103 = true;
+  }
+  // The first A4 correction (-2.7 / -0.6 mm) overshot by about 0.5 mm; move untouched values once.
+  if (!saved.a4shift2) {
+    if (s.a4OffsetX === -2.7 && s.a4OffsetY === -0.6) {
+      s.a4OffsetX = BASE.a4OffsetX;
+      s.a4OffsetY = BASE.a4OffsetY;
+    }
+    s.a4shift2 = true;
   }
   // Uppercase letters (ABC) became part of the default codes; turn them on once.
   if (!saved.genUp) {
