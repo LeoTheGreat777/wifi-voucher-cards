@@ -27,6 +27,10 @@ const BASE = Object.freeze({
   copies: 1,
   output: 'zebra', // 'zebra' | 'a4'
   a4Paper: 'plain', // A4 paper: 'plain' (90 x 50 with cut lines) | 'cards85' (pre-cut 85 x 54 card sheet)
+  // Moves everything on an A4 sheet, in mm, to make up for the printer. The defaults correct the
+  // office printer, which put the pre-cut cards 2.7 mm too far right and 0.6 mm too low (2026-12-18).
+  a4OffsetX: -2.7,
+  a4OffsetY: -0.6,
   addTab: 'file', // how vouchers are added: 'file' | 'type' | 'gen'
   gen: GEN_DEFAULTS, // random code generator options
 });

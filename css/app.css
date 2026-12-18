@@ -501,7 +501,8 @@ input[type=checkbox] { accent-color: var(--primary); width: 16px; height: 16px; 
 .tabs button[aria-selected=true] { border-color: var(--ring); background: var(--selected); box-shadow: inset 0 0 0 1px var(--ring); }
 .out { display: none; }
 .out.on { display: block; animation: fade .2s ease; }
-.a4-paper { margin-bottom: 12px; }
+.a4-paper { margin-bottom: 10px; }
+.a4-shift { margin-bottom: 12px; }
 @keyframes fade { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
 .printer, .help { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
