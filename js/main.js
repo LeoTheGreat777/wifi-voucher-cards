@@ -6,7 +6,8 @@ import { labelZpl, DOTS_PER_MM } from './zpl.js';
 import { makeQr, wifiPayload } from './qr.js';
 import { defaults, cardTextFor, loadSettings, saveSettings, loadVouchers, saveVouchers, listLogos, findLogo, addLogo, deleteLogo, setLogoPalette, updateLogo } from './settings.js';
 import { DEFAULT_PALETTE, paletteFromImage, themeCss, cardColours, faviconFor } from './palette.js';
-import { LANGS, detectLang, tr, applyI18n, count, formatDuration, durationParts, durationFrom } from './i18n.js';
+import { LANGS, detectLang, tr, applyI18n, count, formatDuration, durationParts, durationFrom, validityLine } from './i18n.js';
+import { applyExpiry, ownValidity, parseValidityInput, shortDuration } from './validity.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -37,7 +38,17 @@ function toast(msg, isError = false) {
   toastTimer = setTimeout(() => t.classList.remove('on'), isError ? 5000 : 3200);
 }
 
-const selected = () => vouchers.filter((v) => v.on && v.user);
+/** The vouchers to print. One with its own validity carries its own card line (subtitle). */
+const selected = () => {
+  const now = new Date();
+  return vouchers
+    .filter((v) => v.on && v.user)
+    .map((v) => {
+      const own = ownValidity(v, now);
+      if (!own) return v;
+      return { ...v, subtitle: own === 'expired' ? '' : validityLine(settings.lang, own) };
+    });
+};
 /** Text in the app's language. */
 const t = (key, vars) => tr(settings.uiLang, key, vars);
 /** Sets a translated text and remembers its key, so the page can be measured in every language. */
@@ -196,7 +207,10 @@ function addVouchers(list) {
     const key = `${v.user}\u0000${v.pass}`;
     if (!v.user || have.has(key)) continue;
     have.add(key);
-    vouchers.push({ user: v.user, pass: v.pass || '', on: true });
+    const nv = { user: v.user, pass: v.pass || '', on: true };
+    if (v.until) nv.until = v.until;
+    else if (v.valid) nv.valid = v.valid;
+    vouchers.push(nv);
     added++;
   }
   persist();
@@ -218,11 +232,28 @@ function renderList() {
       <span class="n">${i + 1}</span>
       <input class="u" aria-label="${t('phUser')}" spellcheck="false">
       <input class="p" aria-label="${t('phPass')}" spellcheck="false" placeholder="${t('noPassword')}">
+      <input class="val" aria-label="${t('fSubtitle')}" spellcheck="false">
       <button class="del" type="button" aria-label="${t('remove')}" title="${t('remove')}">×</button>`;
-    const [cb, u, p] = $$('input', row);
+    const [cb, u, p, val] = $$('input', row);
     cb.checked = v.on;
     u.value = v.user;
     p.value = v.pass;
+    showValidity(val, v);
+    val.addEventListener('input', () => val.classList.remove('bad'));
+    val.addEventListener('change', () => {
+      const r = parseValidityInput(val.value, durationParts(settings.validity).unit);
+      if (!r) {
+        val.classList.add('bad');
+        return;
+      }
+      v.until = r.until;
+      v.valid = r.valid;
+      if (!v.until) Reflect.deleteProperty(v, 'until');
+      if (!v.valid) Reflect.deleteProperty(v, 'valid');
+      persist();
+      showValidity(val, v);
+      schedulePreview();
+    });
     cb.addEventListener('change', () => {
       v.on = cb.checked;
       row.classList.toggle('off', !v.on);
@@ -256,6 +287,27 @@ function renderList() {
   fitLayout();
 }
 
+const fmtDate = (iso) =>
+  new Date(iso).toLocaleString(settings.uiLang === 'el' ? 'el-GR' : settings.uiLang === 'ro' ? 'ro-RO' : 'en-GB', {
+    day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+
+/** Fills a voucher's validity box: its own validity, or the menu's as a grey hint. */
+function showValidity(el, v) {
+  const own = ownValidity(v);
+  el.classList.remove('bad');
+  el.classList.toggle('expired', own === 'expired');
+  el.classList.toggle('dated', !!v.until);
+  el.value = own === 'expired' ? t('expired') : own ? shortDuration(settings.uiLang, own) : '';
+  el.placeholder = settings.validity ? shortDuration(settings.uiLang, settings.validity) : '–';
+  el.title = v.until ? t('expiresOn', { d: fmtDate(v.until) }) : own ? t('validOwn') : t('validMenu');
+}
+
+/** Refreshes every validity box (after the menu changes, or as time passes). */
+function refreshValidity() {
+  $$('#list .vrow').forEach((row, i) => vouchers[i] && showValidity($('.val', row), vouchers[i]));
+}
+
 function updateCounts() {
   const n = selected().length;
   $('#count').textContent = vouchers.length === n ? String(n) : `${n} / ${vouchers.length}`;
@@ -278,6 +330,7 @@ async function importFiles(files) {
   let total = 0;
   let skipped = 0;
   let validity = null;
+  let own = false;
   for (const file of files) {
     try {
       let texts;
@@ -297,7 +350,11 @@ async function importFiles(files) {
         toast(t('noneFound', { f: file.name }), true);
         continue;
       }
-      const r = addVouchers(res.vouchers);
+      // The same duration on every voucher sets the "Valid for" menu; dates or
+      // different durations stay with each voucher.
+      const found = res.validity ? res.vouchers : applyExpiry(res.vouchers);
+      own = own || found.some((v) => v.until || v.valid);
+      const r = addVouchers(found);
       total += r.added;
       skipped += r.skipped;
       validity = validity || res.validity;
@@ -310,6 +367,7 @@ async function importFiles(files) {
   if (!total && !skipped) return;
   let msg = t('added', { n: plural(total, 'voucher') });
   if (skipped) msg += ' ' + t('alreadyIn', { n: skipped });
+  if (own) msg += ' · ' + t('validityEach');
   if (validity) {
     settings.validity = validity;
     const sub = cardTextFor(settings.lang, validity).subtitle;
@@ -454,6 +512,7 @@ function fillForm() {
   $('#printer-summary').textContent = `· ${p.join(', ')}`;
   setOutput(settings.output, false);
   setAddTab(settings.addTab, false);
+  refreshValidity();
 }
 
 function bindForm() {
@@ -500,6 +559,7 @@ function bindForm() {
     settings.subtitle = cardTextFor(settings.lang, dur).subtitle;
     $('#valid-n').disabled = unit === 'none';
     saveSettings(settings);
+    refreshValidity();
     schedulePreview();
   };
   $('#valid-n').addEventListener('input', onValidity);
@@ -1301,6 +1361,7 @@ function init() {
     const text = ta.value;
     let found = parseVouchers(text).vouchers;
     if (!found.length) found = parseLines(text);
+    found = applyExpiry(found);
     if (!found.length) {
       toast(t('nothingToAdd'), true);
       return;
