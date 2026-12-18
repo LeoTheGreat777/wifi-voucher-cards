@@ -283,7 +283,10 @@ export const PAPERS = {
     x0: (A4.w - A4.cols * CARD_W) / 2, // 15 mm
     y0: (A4.h - A4.rows * CARD_H) / 2, // 23.5 mm
   },
-  cards85: { card: '85x54', cardW: 85, cardH: 54, x0: 15, y0: 13.5, gapX: 10, gapY: 0, cutLines: false },
+  // bleed: the coloured top bar runs this far (mm) past the card's sides, and above the top row,
+  // so a printer that is slightly off never leaves a white gap at the perforation. Rows touch,
+  // so lower rows get no bleed upwards (it would print on the card above).
+  cards85: { card: '85x54', cardW: 85, cardH: 54, x0: 15, y0: 13.5, gapX: 10, gapY: 0, cutLines: false, bleed: 2 },
 };
 
 /** The A4 paper from the settings. */
@@ -315,6 +318,13 @@ export function sheetSvg(cards, s, o = {}) {
     const { x, y } = a4Slot(i, P);
     const inner = cardSvg(v, s, { ...o, mode: 'color', size: P.card, width: String(P.cardW), height: String(P.cardH) });
     parts.push(`<g transform="translate(${r(x)} ${r(y)})">${inner}</g>`);
+    if (P.bleed) {
+      const up = i < A4.cols ? P.bleed : 0;
+      const h = labelGeom(P.card).barColour;
+      parts.push(
+        `<rect x="${r(x - P.bleed)}" y="${r(y - up)}" width="${r(P.cardW + 2 * P.bleed)}" height="${r(h + up)}" fill="${esc(s.accent || '#12a594')}"/>`
+      );
+    }
   });
   // Cut lines run edge to edge so they can be lined up on a guillotine.
   // A pre-cut sheet gets none: they would show if the printer is a little off.
