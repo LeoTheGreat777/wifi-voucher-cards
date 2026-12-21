@@ -191,8 +191,9 @@ export function rasterCard(v, s, o) {
   ctx.strokeStyle = '#000';
   ctx.textBaseline = 'alphabetic';
 
-  // Accent bar
-  ctx.fillRect(0, 0, W, Math.round(G.bar * k));
+  // Accent line under the header (older layouts: a bar on the top edge)
+  if (G.headLine) ctx.fillRect(Math.round(G.pad * k), Math.round(G.headLine.y * k), Math.round((G.w - 2 * G.pad) * k), Math.max(2, Math.round(G.headLine.h * k)));
+  else ctx.fillRect(0, 0, W, Math.round(G.bar * k));
 
   const text = (t, x, y, f, align = 'left') => {
     if (!t) return;
