@@ -1,5 +1,5 @@
 import { parseVouchers, parseLines, parseBest } from './parse.js';
-import { makeCode, makeVouchers, strength } from './generate.js';
+import { makeCode, makeVouchers, strength, nextStart } from './generate.js';
 import { cardSvg, sheetSvg, A4, labelGeom } from './card.js';
 import { measure, loadFonts, rasterCard, bitmapToCanvas } from './raster.js';
 import { labelZpl, DOTS_PER_MM } from './zpl.js';
@@ -442,6 +442,11 @@ function bindGenerator() {
         if (k === 'length') g.length = Math.max(4, Math.min(32, n));
         else if (k === 'count') g.count = Math.max(1, Math.min(1000, n));
         else g[k] = Math.max(0, n);
+      } else if (k === 'start') {
+        // Digits exactly as typed, leading zeros included ("1" -> user1, "0001" -> user0001).
+        const d = el.value.replace(/\D/g, '');
+        if (!d) return;
+        g.start = d;
       } else g[k] = el.value;
       settings.gen = g;
       saveSettings(settings);
@@ -451,7 +456,7 @@ function bindGenerator() {
         newSample();
       } else fillGenerator();
     });
-    if (el.type === 'number') el.addEventListener('blur', fillGenerator);
+    if (el.type === 'number' || k === 'start') el.addEventListener('blur', fillGenerator);
   }
   for (const b of $$('#gen-mode [data-mode]'))
     b.addEventListener('click', () => {
@@ -472,7 +477,7 @@ function bindGenerator() {
     const r = addVouchers(list);
     // Numbered usernames carry on from where this batch stopped.
     if (settings.gen.userMode === 'numbered') {
-      settings.gen = { ...settings.gen, start: (Number(settings.gen.start) || 0) + list.length };
+      settings.gen = { ...settings.gen, start: nextStart(settings.gen.start, list.length) };
       saveSettings(settings);
     }
     fillGenerator();
