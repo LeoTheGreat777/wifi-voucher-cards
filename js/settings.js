@@ -112,6 +112,15 @@ export function loadSettings(detectedLang) {
     }
     s.a4shift0 = true;
   }
+  // -2.2 / -0.3 mm is now built into the A4 position (shift 0 prints there), so a typed
+  // -2.2 / -0.3 would move it twice; turn it into 0 once.
+  if (!saved.a4base) {
+    if (`${s.a4OffsetX}/${s.a4OffsetY}` === '-2.2/-0.3') {
+      s.a4OffsetX = 0;
+      s.a4OffsetY = 0;
+    }
+    s.a4base = true;
+  }
   // Uppercase letters (ABC) became part of the default codes; turn them on once.
   if (!saved.genUp) {
     s.gen.upper = true;
