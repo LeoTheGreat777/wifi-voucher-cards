@@ -34,8 +34,10 @@ export const SIZES = {
     footer: { size: 2.8, min: 1.8, y: 71.8 },
   },
   // Pre-cut A4 card sheets (10 business cards of 85 x 54 mm). Printed in colour, never on a Zebra.
+  // No bar on the top edge: a printer that is 1-2 mm off made it hit the perforation. The accent
+  // line sits inside the card instead, under the header, 4.5 mm in from the sides (2026-12-21).
   '85x54': {
-    w: 85, h: 54, pad: 4.5, bar: 1.4, barColour: 1.6, bold: false,
+    w: 85, h: 54, pad: 4.5, bar: 1.4, barColour: 1.6, bold: false, headLine: { y: 17.5, h: 0.7 },
     logo: { y: 4.3, w: 34, h: 11.5 }, headGap: 3,
     logoTitle: { size: 4.6, y: 9.9, yAlone: 11.6 }, logoSub: { size: 2.5, y: 14.1 },
     icon: { y: 4.4, size: 10.5 },
@@ -202,7 +204,10 @@ export function cardSvg(v, s, o = {}) {
   );
   if (o.fontCss) parts.push(`<style>${o.fontCss}</style>`);
   parts.push(`<rect width="${CW}" height="${CH}" fill="#fff"/>`);
-  parts.push(`<rect width="${CW}" height="${mono ? G.bar : G.barColour}" fill="${accent}"/>`);
+  if (G.headLine) {
+    const hl = G.headLine;
+    parts.push(`<rect x="${G.pad}" y="${hl.y}" width="${r(CW - 2 * G.pad)}" height="${hl.h}" rx="${r(hl.h / 2)}" fill="${accent}"/>`);
+  } else parts.push(`<rect width="${CW}" height="${mono ? G.bar : G.barColour}" fill="${accent}"/>`);
 
   if (L.logo && o.logo && !o.omitLogo) {
     parts.push(
@@ -283,10 +288,7 @@ export const PAPERS = {
     x0: (A4.w - A4.cols * CARD_W) / 2, // 15 mm
     y0: (A4.h - A4.rows * CARD_H) / 2, // 23.5 mm
   },
-  // bleed: the coloured top bar runs this far (mm) past the card's sides, and above the top row,
-  // so a printer that is slightly off never leaves a white gap at the perforation. Rows touch,
-  // so lower rows get no bleed upwards (it would print on the card above).
-  cards85: { card: '85x54', cardW: 85, cardH: 54, x0: 15, y0: 13.5, gapX: 10, gapY: 0, cutLines: false, bleed: 2 },
+  cards85: { card: '85x54', cardW: 85, cardH: 54, x0: 15, y0: 13.5, gapX: 10, gapY: 0, cutLines: false },
 };
 
 /** The A4 paper from the settings. */
@@ -318,13 +320,6 @@ export function sheetSvg(cards, s, o = {}) {
     const { x, y } = a4Slot(i, P);
     const inner = cardSvg(v, s, { ...o, mode: 'color', size: P.card, width: String(P.cardW), height: String(P.cardH) });
     parts.push(`<g transform="translate(${r(x)} ${r(y)})">${inner}</g>`);
-    if (P.bleed) {
-      const up = i < A4.cols ? P.bleed : 0;
-      const h = labelGeom(P.card).barColour;
-      parts.push(
-        `<rect x="${r(x - P.bleed)}" y="${r(y - up)}" width="${r(P.cardW + 2 * P.bleed)}" height="${r(h + up)}" fill="${esc(s.accent || '#12a594')}"/>`
-      );
-    }
   });
   // Cut lines run edge to edge so they can be lined up on a guillotine.
   // A pre-cut sheet gets none: they would show if the printer is a little off.
