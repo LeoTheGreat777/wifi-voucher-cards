@@ -284,6 +284,10 @@ export function cardSvg(v, s, o = {}) {
 export const A4 = { w: 210, h: 297, cols: 2, rows: 5 };
 A4.perPage = A4.cols * A4.rows;
 
+// Built-in printer correction, measured on test prints from the office printer: a "Shift"
+// of 0 in the app prints here. The Shift fields add to it.
+export const A4_BASE_SHIFT = { x: -2.2, y: -0.3 };
+
 export const PAPERS = {
   plain: {
     card: '90x50', cardW: CARD_W, cardH: CARD_H, gapX: 0, gapY: 0, cutLines: true,
@@ -314,9 +318,10 @@ export function sheetSvg(cards, s, o = {}) {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${A4.w} ${A4.h}" width="${o.width ?? '210mm'}" height="${o.height ?? '297mm'}" font-family="${esc(FONT_SANS)}">`,
     `<rect width="${A4.w}" height="${A4.h}" fill="#fff"/>`,
   ];
-  // The printer correction moves the cards and cut lines together; the note stays put.
-  const dx = Number(s.a4OffsetX) || 0;
-  const dy = Number(s.a4OffsetY) || 0;
+  // The printer correction (built-in + typed) moves the cards and cut lines together;
+  // the note stays put.
+  const dx = A4_BASE_SHIFT.x + (Number(s.a4OffsetX) || 0);
+  const dy = A4_BASE_SHIFT.y + (Number(s.a4OffsetY) || 0);
   if (dx || dy) parts.push(`<g transform="translate(${r(dx)} ${r(dy)})">`);
   cards.slice(0, A4.perPage).forEach((v, i) => {
     const { x, y } = a4Slot(i, P);
