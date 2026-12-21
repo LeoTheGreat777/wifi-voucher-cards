@@ -5,10 +5,14 @@
 export const CARD_W = 90;
 export const CARD_H = 50;
 
+// No size has a bar on the top edge any more: a printer that is 1-2 mm off made it show at the
+// cut or perforation. The accent line (headLine) sits inside the card, under the header, from
+// pad to pad (2026-12-21; first on the pre-cut sheet, then on every size at Leonidas's request).
+
 /** Where everything goes on each card size, in mm. Plain A4 sheets use 90 x 50, pre-cut card sheets 85 x 54. */
 export const SIZES = {
   '90x50': {
-    w: 90, h: 50, pad: 4.5, bar: 1.4, barColour: 1.6,
+    w: 90, h: 50, pad: 4.5, bar: 1.4, barColour: 1.6, headLine: { y: 15.6, h: 0.7 },
     // Its small text is so small that the Zebra drops thin lines, so it prints bolder.
     bold: true,
     logo: { y: 3.9, w: 36, h: 10.5 }, headGap: 3,
@@ -22,7 +26,7 @@ export const SIZES = {
     footer: { size: 2.15, min: 1.4, y: 45.2 },
   },
   '103x78': {
-    w: 103, h: 78, pad: 5.5, bar: 1.8, barColour: 2, bold: false,
+    w: 103, h: 78, pad: 5.5, bar: 1.8, barColour: 2, bold: false, headLine: { y: 23.6, h: 0.9 },
     logo: { y: 5, w: 50, h: 17 }, headGap: 3.5,
     logoTitle: { size: 6.2, y: 13, yAlone: 15.4 }, logoSub: { size: 3.2, y: 18.6 },
     icon: { y: 5, size: 15 },
@@ -34,8 +38,6 @@ export const SIZES = {
     footer: { size: 2.8, min: 1.8, y: 71.8 },
   },
   // Pre-cut A4 card sheets (10 business cards of 85 x 54 mm). Printed in colour, never on a Zebra.
-  // No bar on the top edge: a printer that is 1-2 mm off made it hit the perforation. The accent
-  // line sits inside the card instead, under the header, 4.5 mm in from the sides (2026-12-21).
   '85x54': {
     w: 85, h: 54, pad: 4.5, bar: 1.4, barColour: 1.6, bold: false, headLine: { y: 17.5, h: 0.7 },
     logo: { y: 4.3, w: 34, h: 11.5 }, headGap: 3,
