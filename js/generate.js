@@ -21,8 +21,22 @@ export const GEN_DEFAULTS = Object.freeze({
   symbols: false,
   userMode: 'numbered', // 'numbered' | 'random'
   prefix: 'guest',
-  start: 1,
+  // The first number exactly as typed: '0001' gives guest0001, guest0002...; '1' gives guest1, guest2...
+  start: '0001',
 });
+
+/** The first number as typed (digits only). Old saved numbers are shown with 4 digits, as they printed. */
+export function startText(start) {
+  if (typeof start === 'number') return String(Math.max(0, Math.floor(start) || 0)).padStart(4, '0');
+  const t = String(start ?? '').replace(/\D/g, '');
+  return t || '1';
+}
+
+/** The first number after `n` usernames, keeping the typed width: '0001' + 10 -> '0011', '1' + 10 -> '11'. */
+export function nextStart(start, n) {
+  const t = startText(start);
+  return String(Number(t) + n).padStart(t.length, '0');
+}
 
 /** A whole number from 0 to n - 1, without bias. */
 export function randomInt(n, rand = crypto) {
@@ -78,8 +92,10 @@ export function makeVouchers(o, taken = new Set(), rand = crypto) {
   const list = [];
   const used = new Set(taken);
   const userOpts = { length: 8, mode: 'read', lower: true, digits: true };
-  let num = Math.max(0, Math.floor(o.start) || 0);
-  const width = Math.max(4, String(num + n - 1).length);
+  const first = startText(o.start);
+  let num = Number(first);
+  // As many digits as were typed; numbers that outgrow them simply get longer.
+  const width = first.length;
   while (list.length < n) {
     let user;
     if (o.userMode === 'random') user = makeCode(userOpts, rand);

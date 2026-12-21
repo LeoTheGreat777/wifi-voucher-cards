@@ -1,6 +1,6 @@
 // Card design, printer settings and saved logos, kept in this browser only.
 import { CARD_TEXT, validityLine } from './i18n.js';
-import { GEN_DEFAULTS } from './generate.js';
+import { GEN_DEFAULTS, startText } from './generate.js';
 
 import { DEFAULT_PALETTE, cardColours } from './palette.js';
 
@@ -79,6 +79,8 @@ export function loadSettings(detectedLang) {
   if (!['90x50', '103x78'].includes(s.labelSize)) s.labelSize = BASE.labelSize;
   if (!['plain', 'cards85'].includes(s.a4Paper)) s.a4Paper = BASE.a4Paper;
   s.gen = { ...GEN_DEFAULTS, ...(saved.gen || {}) };
+  // The first number is kept as typed text now; an old saved number keeps printing with 4 digits.
+  s.gen.start = startText(s.gen.start);
   // Earlier versions used capitalised labels; move untouched ones to the new defaults.
   const OLD_LABELS = { USERNAME: 1, PASSWORD: 1, 'ΟΝΟΜΑ ΧΡΗΣΤΗ': 1, ΚΩΔΙΚΟΣ: 1, UTILIZATOR: 1, PAROLĂ: 1, 'ID χρήστη': 1, Κωδικός: 1, 'ID utilizator': 1, Parolă: 1 };
   const OLD_TITLES = { 'Guest Wi-Fi': 1, 'Wi-Fi Επισκεπτών': 1, 'Wi-Fi Vizitatori': 1 };
